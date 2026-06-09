@@ -1,202 +1,69 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>マイ・ホスティング・サービス - 管理画面</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style>
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H7Sites Prototype</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;margin:0}
+header{background:#1d4ed8;padding:15px;font-size:28px;font-weight:bold}
+.container{display:grid;grid-template-columns:250px 1fr 1fr;gap:10px;padding:10px;height:calc(100vh - 70px)}
+.panel{background:#1f1f1f;border-radius:10px;padding:10px;overflow:auto}
+button{padding:10px 15px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
+input{width:100%;padding:8px;margin:5px 0;background:#333;color:#fff;border:1px solid #555}
+textarea{width:100%;height:70%;background:#000;color:#0f0;border:1px solid #555}
+iframe{width:100%;height:90%;background:white}
+</style>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800">
-
-    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-        <h1 class="text-xl font-bold text-indigo-600">🚀 EasyHost</h1>
-        <div class="flex items-center gap-4">
-            <span class="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-full">ログイン中: user1</span>
-            <button class="text-sm text-gray-500 hover:text-gray-700">ログアウト</button>
-        </div>
-    </nav>
-
-    <main class="max-w-4xl mx-auto px-4 py-10">
-        
-        <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-6 mb-8">
-            <h2 class="text-lg font-bold mb-2">🌐 新しいサイトを公開する</h2>
-            <p class="text-sm text-gray-500 mb-6">HTMLファイルをドロップするか、直接コードを入力してデプロイしてください。</p>
-
-            <form id="deployForm" class="space-y-6">
-                <div>
-                    <label class="block text-sm font-semibold mb-2" for="subpath">
-                        公開URLのパス設定
-                    </label>
-                    <div class="flex items-center gap-2 max-w-xl">
-                        <span class="text-gray-500 font-medium bg-gray-100 px-3 py-2 border border-gray-300 rounded-lg text-sm select-none">
-                            https://user1.your-service.com/
-                        </span>
-                        <input 
-                            type="text" 
-                            id="subpath" 
-                            placeholder="ooo (空欄ならルート直下に公開)" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                        >
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        HTMLファイルのアップロード
-                    </label>
-                    <div 
-                        id="dropZone" 
-                        class="border-2 border-dashed border-gray-300 hover:border-indigo-500 rounded-xl p-8 text-center bg-gray-50 transition-colors cursor-pointer"
-                    >
-                        <input type="file" id="fileInput" accept=".html" class="hidden">
-                        <span class="text-3xl block mb-2">📄</span>
-                        <p class="text-sm font-medium text-gray-700">
-                            ここにHTMLファイルをドラッグ＆ドロップするか、<span class="text-indigo-600 underline">ファイルを選択</span>してください
-                        </p>
-                        <p class="text-xs text-gray-400 mt-1">※ .html ファイルのみ対応</p>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2" for="htmlContent">
-                        HTMLコード (自動反映・直接編集も可能)
-                    </label>
-                    <textarea 
-                        id="htmlContent" 
-                        rows="10" 
-                        placeholder="<!DOCTYPE html>&#10;<html>&#10;<body>&#10;  <h1>こんにちは！</h1>&#10;</body>&#10;</html>"
-                        class="w-full p-4 border border-gray-300 rounded-lg font-mono text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-gray-900 text-gray-100"
-                        required
-                    ></textarea>
-                </div>
-
-                <div class="flex justify-end">
-                    <button 
-                        type="submit" 
-                        id="deployBtn"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-lg text-sm transition-colors flex items-center gap-2 cursor-pointer"
-                    >
-                        <span>🚀 サイトをデプロイする</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <div id="resultCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-6 transition-all">
-            <div class="flex items-start gap-3">
-                <span class="text-emerald-600 text-xl">🎉</span>
-                <div>
-                    <h3 class="font-bold text-emerald-900 mb-1">デプロイが完了しました！</h3>
-                    <p class="text-sm text-emerald-700 mb-4">あなたのWebサイトは世界中に公開されました。</p>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">URL:</span>
-                        <a id="deployedUrl" href="#" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-medium underline text-sm break-all"></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <script>
-        const DEPLOY_API_URL = "https://your-deploy-worker.workers.dev";
-
-        const dropZone = document.getElementById('dropZone');
-        const fileInput = document.getElementById('fileInput');
-        const htmlContentArea = document.getElementById('htmlContent');
-
-        // --- ドラッグ＆ドロップのイベント処理 ---
-
-        // クリックしたらファイル選択ダイアログを開く
-        dropZone.addEventListener('click', () => fileInput.click());
-
-        // ファイルが重なっているときのスタイル変更
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                dropZone.classList.add('border-indigo-500', 'bg-indigo-50');
-            }, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
-            }, false);
-        });
-
-        // ファイルがドロップされたとき
-        dropZone.addEventListener('drop', (e) => {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            handleFiles(files);
-        });
-
-        // ダイアログからファイルが選択されたとき
-        fileInput.addEventListener('change', (e) => {
-            handleFiles(e.target.files);
-        });
-
-        // 読み込んだファイルをテキストエリアに反映する処理
-        function handleFiles(files) {
-            if (files.length === 0) return;
-            const file = files[0];
-
-            // HTMLファイルかチェック
-            if (!file.name.endsWith('.html') && file.type !== 'text/html') {
-                alert('HTMLファイル(.html)を選択してください。');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                // テキストエリアに中身を書き込む
-                htmlContentArea.value = e.target.result;
-            };
-            reader.readAsText(file);
-        }
-
-        // --- デプロイ送信処理 ---
-        document.getElementById('deployForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const subpath = document.getElementById('subpath').value.trim();
-            const htmlContent = htmlContentArea.value;
-            const deployBtn = document.getElementById('deployBtn');
-            const resultCard = document.getElementById('resultCard');
-            const deployedUrlLink = document.getElementById('deployedUrl');
-
-            deployBtn.disabled = true;
-            deployBtn.innerHTML = `<span>⏳ デプロイ中...</span>`;
-            resultCard.classList.add('hidden');
-
-            try {
-                const response = await fetch(DEPLOY_API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ subpath, htmlContent })
-                });
-
-                if (!response.ok) throw new Error('デプロイに失敗しました。');
-
-                const data = await response.json();
-                if (data.success) {
-                    deployedUrlLink.href = data.url;
-                    deployedUrlLink.innerText = data.url;
-                    resultCard.classList.remove('hidden');
-                } else {
-                    alert('エラー: ' + data.error);
-                }
-            } catch (error) {
-                alert(error.message);
-            } finally {
-                deployBtn.disabled = false;
-                deployBtn.innerHTML = `<span>🚀 サイトをデプロイする</span>`;
-            }
-        });
-    </script>
+<body>
+<header>H7Sites β</header>
+<div class="container">
+<div class="panel">
+<h2>アカウント</h2>
+<p>ログイン中: DemoUser</p>
+<h3>新しいサイト</h3>
+<input id="name" value="example">
+<button onclick="makeURL()">URL作成</button>
+<p id="url"></p>
+<hr>
+<button onclick="deploy()">🚀 デプロイ</button>
+<p id="status"></p>
+</div>
+<div class="panel">
+<h2>コード</h2>
+<textarea id="code"><!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif">
+<h1>Hello H7Sites!</h1>
+<p>サイト作成成功！</p>
+</body>
+</html></textarea>
+<br>
+<button onclick="preview()">👀 プレビュー更新</button>
+</div>
+<div class="panel">
+<h2>プレビュー</h2>
+<iframe id="view"></iframe>
+</div>
+</div>
+<script>
+function makeURL(){
+ let n=document.getElementById("name").value;
+ document.getElementById("url").innerText=
+ "https://h7sites.pages.dev/"+n;
+}
+function preview(){
+ let code=document.getElementById("code").value;
+ document.getElementById("view").srcdoc=code;
+}
+function deploy(){
+ let n=document.getElementById("name").value;
+ document.getElementById("status").innerText=
+ "公開完了(デモ): https://h7sites.pages.dev/"+n;
+}
+makeURL();
+preview();
+</script>
 </body>
 </html>
